@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Base de datos Relacional (R2DBC)
+  db-postgres:
+    image: postgres:15-alpine
+    container_name: db-postgres
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: myuser # Nombre de usuario de adapters.r2dbc.username
+      POSTGRES_PASSWORD: mypassword # Contraseña de adapters.r2dbc.password
+      POSTGRES_DB: mydatabase # Nombre de la DB de adapters.r2dbc.database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser -d mydatabase"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Cache Distribuida (Redis)
+  redis-cache:
+    image: redis:7-alpine
+    container_name: redis-cache
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # Servicios de AWS Mock (SQS y DynamoDB)
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    restart: always
+    ports:
+      - "4566:4566"
+    environment:
+      # Definimos los servicios que necesitamos emular
+      SERVICES: sqs,dynamodb
+      # Permitimos que AWS CLI se conecte al Localstack
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1 # La región de tu application.yaml

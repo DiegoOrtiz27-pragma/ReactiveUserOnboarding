@@ -1,0 +1,76 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: "ReactiveUserOnboarding"
+  devtools:
+    add-properties: false
+  profiles:
+    active: "local"
+  redis:
+    host: "localhost"
+    port: 6379
+  h2:
+    console:
+      enabled: false
+adapter:
+  r2dbc:
+    host: "localhost"
+    port: 5432
+    database: "mydatabase"
+    schema: "public"
+    username: "myuser"
+    password: "mypassword"
+  restconsumer:
+    timeout: 5000
+    url: "https://reqres.in"
+  redis:
+    ttl-seconds: 600
+  sqs:
+    region: "us-east-1"
+    endpoint: "http://localhost:4566"
+    # ¡CORRECCIÓN CRÍTICA! Debe coincidir con la cola que creaste
+    queueUrl: "http://localhost:4566/000000000000/user_created_event"
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus"
+  endpoint:
+    health:
+      probes:
+        enabled: true
+cors:
+  allowed-origins: "http://localhost:4200,http://localhost:8080"
+entrypoint:
+  sqs:
+    region: "us-east-1"
+    endpoint: "http://localhost:4566"
+    # ¡CORRECCIÓN CRÍTICA! Debe coincidir con la cola que creaste
+    queueUrl: "http://localhost:4566/000000000000/user_created_event"
+    waitTimeSeconds: 20
+    maxNumberOfMessages: 10
+    visibilityTimeoutSeconds: 10
+    numberOfThreads: 1
+aws:
+  region: "us-east-1"
+  # ¡Añadido! Las credenciales placeholder son necesarias para que el SDK de AWS se inicialice
+  credentials:
+    access-key: "test"
+    secret-key: "test"
+  dynamodb:
+    endpoint: "http://localhost:4566"
+
+cloud:
+  aws:
+    region:
+      static: ${aws.region}
+    credentials:
+      access-key: ${aws.credentials.access-key}
+      secret-key: ${aws.credentials.secret-key}
+    sqs:
+      # Esto le dice al SQS Client dónde está Localstack
+      endpoint-url: ${adapter.sqs.endpoint}
